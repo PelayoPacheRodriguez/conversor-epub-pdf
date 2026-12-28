@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPUB2PDF — Conversor Web de Libros Electrónicos</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-gradient: radial-gradient(circle at 20% 0%, #1e293b 0%, #0b1120 65%);
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at 20% 0%, #e0e7ff 0%, #f1f5f9 65%);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.1);
+      --error: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-gradient);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.65);
+      border-bottom: 1px solid var(--border);
+    }
+
+    html[data-theme="light"] .navbar {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.online .status-dot { background: var(--success); }
+    .status-pill.online { color: var(--success); }
+    .status-pill.offline .status-dot { background: var(--warning); }
+    .status-pill.offline { color: var(--warning); }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Main layout */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 24px 48px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+
+    .offline-banner {
+      display: none;
+      margin: 0 auto 24px;
+      max-width: 920px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--warning);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 42px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--surface-2);
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-icon {
+      font-size: 2.6rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .dropzone-cta {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .file-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .file-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+
+    .file-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .file-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .file-status.ok { color: var(--success); }
+    .file-status.err { color: var(--error); }
+
+    .download-link {
+      background: var(--success-soft);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--success);
+      padding: 7px 13px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    .download-link:hover { filter: brightness(1.1); }
+
+    .remove-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+    .remove-btn:hover { color: var(--error); background: rgba(239, 68, 68, 0.1); }
+
+    /* Options panel */
+    .option-group {
+      margin-bottom: 18px;
+    }
+
+    .option-label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .range-val {
+      min-width: 48px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { color: var(--text); border-color: var(--accent); }
+
+    /* Steps section */
+    .steps {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+    }
+
+    .step-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .nav-inner { padding: 12px 16px; }
+      .main { padding: 22px 14px 36px; }
+      .card { padding: 18px; border-radius: 14px; }
+      .dropzone { padding: 28px 14px; }
+      .file-item { flex-wrap: wrap; }
+      .actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-logo">📖</div>
+        <span>EPUB2PDF</span>
+      </div>
+      <div class="nav-right">
+        <div id="serverStatus" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">Comprobando...</span>
+        </div>
+        <button id="themeBtn" class="theme-btn" type="button" title="Cambiar tema">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <h1>Convierte tus EPUB a PDF en segundos</h1>
+      <p>Sube tus libros electrónicos desde el ordenador o el móvil, ajusta el formato de página y descárgalos listos para leer o imprimir.</p>
+    </section>
+
+    <div id="offlineBanner" class="offline-banner">
+      Has abierto el archivo HTML directamente o el servidor no está activo. Ejecuta <strong>Iniciar_Conversor.bat</strong> (o accede desde la URL publicada) para poder convertir archivos.
+    </div>
+
+    <section class="workspace">
+      <!-- Panel izquierdo: subida y cola -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Selecciona tus libros</span>
+          <span id="queueCount" style="font-size:0.82rem;color:var(--muted);font-weight:500;">0 archivos</span>
+        </div>
+
+        <div id="dropzone" class="dropzone">
+          <span class="dropzone-icon">📚</span>
+          <div style="font-weight:600;">Arrastra aquí uno o varios archivos .epub</div>
+          <div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Compatible con EPUB 2 y EPUB 3 (hasta 200 MB)</div>
+          <span class="dropzone-cta">Elegir archivo EPUB</span>
+          <input id="fileInput" type="file" accept=".epub,application/epub+zip" multiple hidden>
+        </div>
+
+        <div id="fileList" class="file-list"></div>
+
+        <div class="actions">
+          <button id="convertBtn" class="btn-primary" disabled>Convertir a PDF</button>
+          <button id="clearBtn" class="btn-secondary" type="button" hidden>Limpiar</button>
+        </div>
+      </div>
+
+      <!-- Panel derecho: opciones -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Ajustes del PDF</span>
+        </div>
+
+        <div class="option-group">
+          <span class="option-label">Tamaño de página</span>
+          <div class="seg-control" data-group="format">
+            <button type="button" class="seg-btn active" data-value="A4">A4<small>Estándar</small></button>
+            <button type="button" class="seg-btn" data-value="A5">A5<small>Libro</small></button>
+            <button type="button" class="seg-btn" data-value="Letter">Letter<small>Carta</small></button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <span class="option-label">Márgenes</span>
+          <div class="seg-control" data-group="marginPreset">
+            <button type="button" class="seg-btn" data-value="compact">Compacto<small>12 mm</small></button>
+            <button type="button" class="seg-btn active" data-value="normal">Normal<small>20 mm</small></button>
+            <button type="button" class="seg-btn" data-value="wide">Amplio<small>28 mm</small></button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <span class="option-label">Tamaño base de texto</span>
+          <div class="range-row">
+            <input id="fontSizeRange" type="range" min="12" max="22" step="1" value="15">
+            <span id="fontSizeVal" class="range-val">15 px</span>
+          </div>
+        </div>
+
+        <div class="option-group" style="margin-bottom:0;">
+          <span class="option-label">Maquetación</span>
+          <div class="toggle-list">
+            <label class="toggle">
+              <span>Numerar páginas y mostrar título</span>
+              <input id="pageNumbers" type="checkbox" checked>
+            </label>
+            <label class="toggle">
+              <span>Salto de página entre capítulos</span>
+              <input id="chapterPageBreak" type="checkbox" checked>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Sube tu archivo EPUB</h3>
+        <p>Arrastra el libro o selecciónalo desde la galería o carpeta de descargas de tu móvil.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Personaliza el formato</h3>
+        <p>Elige tamaño A4 o A5, márgenes y fuente manteniendo imágenes y estilos originales.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Descarga al instante</h3>
+        <p>El servidor genera el PDF y te lo entrega directamente sin guardar copias permanentes.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    EPUB2PDF · Conversor web privado y rápido para escritorio y móvil
+  </footer>
+
+  <script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const fileListEl = document.getElementById('fileList');
+    const convertBtn = document.getElementById('convertBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const queueCount = document.getElementById('queueCount');
+    const fontSizeRange = document.getElementById('fontSizeRange');
+    const fontSizeVal = document.getElementById('fontSizeVal');
+    const themeBtn = document.getElementById('themeBtn');
+    const serverStatus = document.getElementById('serverStatus');
+    const serverStatusText = document.getElementById('serverStatusText');
+    const offlineBanner = document.getElementById('offlineBanner');
+
+    const state = {
+      format: 'A4',
+      marginPreset: 'normal',
+      queue: [],
+    };
+
+    // Tema claro/oscuro
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem('epub2pdf-theme', theme);
+    }
+    applyTheme(localStorage.getItem('epub2pdf-theme') || 'dark');
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    // Comprobar estado del servidor
+    async function checkServer() {
+      if (window.location.protocol === 'file:') {
+        serverStatus.className = 'status-pill offline';
+        serverStatusText.textContent = 'Sin servidor';
+        offlineBanner.style.display = 'block';
+        return;
+      }
+      try {
+        const res = await fetch('/health');
+        if (res.ok) {
+          serverStatus.className = 'status-pill online';
+          serverStatusText.textContent = 'Servidor listo';
+          offlineBanner.style.display = 'none';
+          return;
+        }
+      } catch {}
+      serverStatus.className = 'status-pill offline';
+      serverStatusText.textContent = 'Sin conexión';
+      offlineBanner.style.display = 'block';
+    }
+    checkServer();
+
+    // Controles segmentados
+    document.querySelectorAll('.seg-control').forEach((group) => {
+      const key = group.dataset.group;
+      group.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state[key] = btn.dataset.value;
+        });
+      });
+    });
+
+    fontSizeRange.addEventListener('input', () => {
+      fontSizeVal.textContent = `${fontSizeRange.value} px`;
+    });
+
+    function formatSize(bytes) {
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function addFiles(files) {
+      for (const file of files) {
+        if (!file.name.toLowerCase().endsWith('.epub')) continue;
+        const already = state.queue.some((item) => item.file.name === file.name && item.file.size === file.size);
+        if (!already) {
+          state.queue.push({ file, status: 'Listo', statusType: '', downloadUrl: null, pdfName: null });
+        }
+      }
+      renderList();
+    }
+
+    function renderList() {
+      fileListEl.innerHTML = '';
+      queueCount.textContent = `${state.queue.length} ${state.queue.length === 1 ? 'archivo' : 'archivos'}`;
+
+      state.queue.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'file-item';
+
+        const meta = document.createElement('div');
+        meta.className = 'file-meta';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'file-name';
+        nameSpan.textContent = item.file.name;
+        meta.appendChild(nameSpan);
+
+        const subSpan = document.createElement('div');
+        subSpan.className = 'file-sub';
+        subSpan.textContent = formatSize(item.file.size);
+        meta.appendChild(subSpan);
+
+        row.appendChild(meta);
+
+        if (item.downloadUrl) {
+          const link = document.createElement('a');
+          link.className = 'download-link';
+          link.href = item.downloadUrl;
+          link.download = item.pdfName;
+          link.textContent = '⬇ Descargar PDF';
+          row.appendChild(link);
+        } else {
+          const statusSpan = document.createElement('span');
+          statusSpan.className = `file-status ${item.statusType}`;
+          statusSpan.textContent = item.status;
+          row.appendChild(statusSpan);
+        }
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'remove-btn';
+        removeBtn.textContent = '✕';
+        removeBtn.title = 'Quitar';
+        removeBtn.onclick = () => {
+          if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+          state.queue.splice(index, 1);
+          renderList();
+        };
+        row.appendChild(removeBtn);
+
+        fileListEl.appendChild(row);
+      });
+
+      const pendingCount = state.queue.filter((i) => !i.downloadUrl).length;
+      convertBtn.disabled = pendingCount === 0;
+      clearBtn.hidden = state.queue.length === 0;
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      addFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      addFiles(e.dataTransfer.files);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      state.queue.forEach((item) => item.downloadUrl && URL.revokeObjectURL(item.downloadUrl));
+      state.queue = [];
+      renderList();
+    });
+
+    convertBtn.addEventListener('click', async () => {
+      convertBtn.disabled = true;
+      convertBtn.textContent = 'Convirtiendo...';
+
+      const pageNumbers = document.getElementById('pageNumbers').checked;
+      const chapterPageBreak = document.getElementById('chapterPageBreak').checked;
+
+      for (const item of state.queue) {
+        if (item.downloadUrl) continue;
+
+        item.status = 'Procesando...';
+        item.statusType = '';
+        renderList();
+
+        const formData = new FormData();
+        formData.append('epub', item.file);
+        formData.append('format', state.format);
+        formData.append('marginPreset', state.marginPreset);
+        formData.append('fontSize', fontSizeRange.value);
+        formData.append('pageNumbers', String(pageNumbers));
+        formData.append('chapterPageBreak', String(chapterPageBreak));
+
+        try {
+          const response = await fetch('/api/convert', { method: 'POST', body: formData });
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData.error || 'Error al convertir');
+          }
+
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+          const pdfName = item.file.name.replace(/\.epub$/i, '') + '.pdf';
+
+          item.downloadUrl = url;
+          item.pdfName = pdfName;
+          item.status = 'Convertido';
+          item.statusType = 'ok';
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = pdfName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } catch (err) {
+          item.status = err.message;
+          item.statusType = 'err';
+        }
+        renderList();
+      }
+
+      convertBtn.textContent = 'Convertir a PDF';
+      const pendingCount = state.queue.filter((i) => !i.downloadUrl).length;
+      convertBtn.disabled = pendingCount === 0;
+    });
+  </script>
+</body>
+</html>
