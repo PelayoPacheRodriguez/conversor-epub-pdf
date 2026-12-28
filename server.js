@@ -85,10 +85,17 @@ function cleanupAndExit() {
   process.exit(0);
 }
 
+process.on('uncaughtException', (err) => {
+  console.error('Error no capturado:', err);
+});
+process.on('unhandledRejection', (err) => {
+  console.error('Promesa rechazada:', err);
+});
+
 process.on('SIGINT', cleanupAndExit);
 process.on('SIGTERM', cleanupAndExit);
 
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   const url = `http://localhost:${PORT}`;
   console.log(`Conversor EPUB a PDF listo en ${url}`);
   if (process.argv.includes('--open')) {
@@ -96,3 +103,6 @@ app.listen(PORT, '0.0.0.0', () => {
     exec(cmd);
   }
 });
+
+server.requestTimeout = 300000;
+server.headersTimeout = 310000;

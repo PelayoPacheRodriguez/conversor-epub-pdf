@@ -385,7 +385,7 @@ async function convertEpubToPdf(inputPath, outputPath, userOptions = {}) {
     const page = await browser.newPage();
     await page.goto(pathToFileURL(htmlFilePath).href, {
       waitUntil: 'networkidle0',
-      timeout: 120000,
+      timeout: 300000,
     });
 
     // Esperar a que todas las fuentes e imágenes estén listas
@@ -414,7 +414,7 @@ async function convertEpubToPdf(inputPath, outputPath, userOptions = {}) {
       displayHeaderFooter: options.pageNumbers,
       headerTemplate: options.pageNumbers ? headerTemplate : '',
       footerTemplate: options.pageNumbers ? footerTemplate : '',
-      timeout: 120000,
+      timeout: 300000,
     });
 
     const stats = fs.statSync(outputPath);
