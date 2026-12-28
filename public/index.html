@@ -1,44 +1,50 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EPUB2PDF — Conversor Web de Libros Electrónicos</title>
+  <title>Taller Editorial · Conversor EPUB a PDF</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --bg-gradient: radial-gradient(circle at 20% 0%, #1e293b 0%, #0b1120 65%);
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #273449;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --success: #10b981;
-      --success-soft: rgba(16, 185, 129, 0.14);
-      --error: #ef4444;
-      --warning: #f59e0b;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --bg: #f6f1e7;
+      --bg-accent: radial-gradient(circle at top center, #fdfaf3 0%, #f3ecde 75%);
+      --paper: #fffdf8;
+      --paper-inset: #f9f5ec;
+      --border: #e3dac8;
+      --border-strong: #cbbda3;
+      --ink: #221d18;
+      --ink-muted: #6f6559;
+      --burgundy: #7a2837;
+      --burgundy-hover: #5e1d29;
+      --burgundy-soft: rgba(122, 40, 55, 0.08);
+      --gold: #b0894f;
+      --gold-soft: rgba(176, 137, 79, 0.14);
+      --success: #2f6f4e;
+      --success-soft: rgba(47, 111, 78, 0.1);
+      --error: #a63434;
+      --warning: #9a6718;
+      --shadow: 0 14px 38px rgba(45, 34, 20, 0.08);
     }
 
-    html[data-theme="light"] {
-      --bg: #f1f5f9;
-      --bg-gradient: radial-gradient(circle at 20% 0%, #e0e7ff 0%, #f1f5f9 65%);
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: rgba(37, 99, 235, 0.1);
-      --success: #059669;
-      --success-soft: rgba(5, 150, 105, 0.1);
-      --error: #dc2626;
-      --warning: #d97706;
-      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    html[data-theme="dark"] {
+      --bg: #171412;
+      --bg-accent: radial-gradient(circle at top center, #231e1b 0%, #151210 75%);
+      --paper: #211c19;
+      --paper-inset: #191513;
+      --border: #38302a;
+      --border-strong: #54473d;
+      --ink: #f3ece1;
+      --ink-muted: #a69a8a;
+      --burgundy: #c59b5f;
+      --burgundy-hover: #d8b177;
+      --burgundy-soft: rgba(197, 155, 95, 0.12);
+      --gold: #c59b5f;
+      --gold-soft: rgba(197, 155, 95, 0.14);
+      --success: #68b88a;
+      --success-soft: rgba(104, 184, 138, 0.12);
+      --error: #e07070;
+      --warning: #e0a952;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; }
@@ -46,31 +52,32 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
-      background-image: var(--bg-gradient);
-      color: var(--text);
+      background-image: var(--bg-accent);
+      color: var(--ink);
       display: flex;
       flex-direction: column;
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* Navbar */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      background: rgba(15, 23, 42, 0.65);
+    .serif {
+      font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+    }
+
+    /* Barra superior editorial */
+    .topbar {
       border-bottom: 1px solid var(--border);
+      background: rgba(255, 253, 248, 0.78);
+      backdrop-filter: blur(10px);
     }
 
-    html[data-theme="light"] .navbar {
-      background: rgba(255, 255, 255, 0.8);
+    html[data-theme="dark"] .topbar {
+      background: rgba(23, 20, 18, 0.82);
     }
 
-    .nav-inner {
-      max-width: 1080px;
+    .topbar-inner {
+      max-width: 1040px;
       margin: 0 auto;
       padding: 14px 24px;
       display: flex;
@@ -82,27 +89,47 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
+      gap: 12px;
     }
 
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
-      color: white;
+    .seal {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: var(--gold-soft);
+      color: var(--burgundy);
       display: grid;
       place-items: center;
-      font-size: 1.1rem;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 1rem;
     }
 
-    .nav-right {
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-family: Georgia, 'Palatino Linotype', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .status-pill {
@@ -111,138 +138,190 @@
       gap: 7px;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      background: var(--surface-2);
+      background: var(--paper-inset);
       border: 1px solid var(--border);
-      color: var(--muted);
+      color: var(--ink-muted);
     }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--muted);
+      background: var(--ink-muted);
     }
 
+    .status-pill.online { color: var(--success); border-color: rgba(47, 111, 78, 0.35); }
     .status-pill.online .status-dot { background: var(--success); }
-    .status-pill.online { color: var(--success); }
-    .status-pill.offline .status-dot { background: var(--warning); }
     .status-pill.offline { color: var(--warning); }
+    .status-pill.offline .status-dot { background: var(--warning); }
 
     .theme-btn {
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 7px 11px;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.85rem;
+      transition: border-color 0.2s ease;
     }
-    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn:hover { border-color: var(--gold); }
 
-    /* Main layout */
+    /* Contenedor principal */
     .main {
       flex: 1;
       width: 100%;
-      max-width: 1080px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 36px 24px 48px;
+      padding: 34px 24px 48px;
     }
 
     .hero {
       text-align: center;
-      max-width: 680px;
-      margin: 0 auto 32px;
+      max-width: 640px;
+      margin: 0 auto 30px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 8px;
     }
 
     .hero h1 {
       margin: 0 0 10px;
-      font-size: clamp(1.7rem, 3.5vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-family: Georgia, 'Palatino Linotype', serif;
+      font-size: clamp(1.8rem, 3.4vw, 2.45rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
     }
 
     .hero p {
       margin: 0;
-      color: var(--muted);
-      font-size: 1.02rem;
-      line-height: 1.55;
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .ornament {
+      width: 64px;
+      height: 1px;
+      background: var(--gold);
+      margin: 18px auto 0;
+      opacity: 0.7;
     }
 
     .offline-banner {
       display: none;
-      margin: 0 auto 24px;
+      margin: 0 auto 22px;
       max-width: 920px;
       padding: 12px 16px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 10px;
+      background: rgba(154, 103, 24, 0.1);
+      border: 1px solid rgba(154, 103, 24, 0.35);
       color: var(--warning);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       text-align: center;
     }
 
     .workspace {
       display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
-      gap: 22px;
+      grid-template-columns: 1.3fr 0.95fr;
+      gap: 24px;
       align-items: start;
     }
 
-    .card {
-      background: var(--surface);
+    .sheet {
+      background: var(--paper);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-title {
-      margin: 0 0 16px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    /* Dropzone */
-    .dropzone {
-      border: 2px dashed var(--border);
       border-radius: 14px;
-      padding: 42px 20px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-family: Georgia, 'Palatino Linotype', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .sheet-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Zona de carga estilo lámina impresa */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 40px 20px;
       text-align: center;
       cursor: pointer;
+      background: var(--paper-inset);
       transition: all 0.2s ease;
-      background: var(--surface-2);
     }
 
     .dropzone:hover,
     .dropzone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      border-color: var(--burgundy);
+      background: var(--burgundy-soft);
     }
 
-    .dropzone-icon {
-      font-size: 2.6rem;
-      margin-bottom: 10px;
-      display: block;
+    .dropzone-emblem {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--paper);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
     }
 
-    .dropzone-cta {
+    .dropzone-title {
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .dropzone-btn {
       display: inline-block;
-      margin-top: 14px;
-      padding: 9px 18px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
+      margin-top: 16px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--burgundy);
+      color: var(--burgundy);
+      background: transparent;
+      font-size: 0.86rem;
       font-weight: 600;
-      font-size: 0.9rem;
     }
 
     .file-list {
-      margin-top: 18px;
+      margin-top: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -253,17 +332,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--surface-2);
+      background: var(--paper-inset);
       border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
     }
 
-    .file-meta {
-      min-width: 0;
-      flex: 1;
-    }
+    .file-meta { min-width: 0; flex: 1; }
 
     .file-name {
       font-weight: 600;
@@ -274,15 +350,15 @@
     }
 
     .file-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
       margin-top: 2px;
     }
 
     .file-status {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--ink-muted);
       white-space: nowrap;
     }
     .file-status.ok { color: var(--success); }
@@ -290,38 +366,38 @@
 
     .download-link {
       background: var(--success-soft);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      border: 1px solid rgba(47, 111, 78, 0.35);
       color: var(--success);
-      padding: 7px 13px;
-      border-radius: 9px;
+      padding: 6px 12px;
+      border-radius: 8px;
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       white-space: nowrap;
     }
-    .download-link:hover { filter: brightness(1.1); }
+    .download-link:hover { filter: brightness(0.95); }
 
     .remove-btn {
       background: transparent;
       border: none;
-      color: var(--muted);
+      color: var(--ink-muted);
       cursor: pointer;
-      font-size: 1rem;
+      font-size: 0.95rem;
       padding: 4px 7px;
       border-radius: 6px;
     }
-    .remove-btn:hover { color: var(--error); background: rgba(239, 68, 68, 0.1); }
+    .remove-btn:hover { color: var(--error); }
 
-    /* Options panel */
-    .option-group {
-      margin-bottom: 18px;
-    }
+    /* Opciones */
+    .option-group { margin-bottom: 18px; }
 
     .option-label {
       display: block;
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
       margin-bottom: 8px;
     }
 
@@ -333,11 +409,11 @@
 
     .seg-btn {
       padding: 10px 8px;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.86rem;
+      background: var(--paper-inset);
+      color: var(--ink);
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -348,39 +424,43 @@
       display: block;
       font-weight: 400;
       font-size: 0.72rem;
-      color: var(--muted);
+      color: var(--ink-muted);
       margin-top: 2px;
     }
 
     .seg-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+      border-color: var(--burgundy);
+      background: var(--burgundy-soft);
+      color: var(--burgundy);
     }
 
     .range-row {
       display: flex;
       align-items: center;
       gap: 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--paper-inset);
     }
 
     .range-row input[type="range"] {
       flex: 1;
-      accent-color: var(--accent);
+      accent-color: var(--burgundy);
     }
 
     .range-val {
-      min-width: 48px;
+      min-width: 46px;
       text-align: right;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      color: var(--burgundy);
     }
 
     .toggle-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-top: 6px;
+      gap: 8px;
     }
 
     .toggle {
@@ -388,17 +468,17 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-2);
+      border-radius: 8px;
+      background: var(--paper-inset);
       border: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       cursor: pointer;
     }
 
     .toggle input {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      accent-color: var(--burgundy);
     }
 
     .actions {
@@ -409,88 +489,83 @@
 
     .btn-primary {
       flex: 1;
-      padding: 14px 20px;
+      padding: 13px 20px;
       border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 700;
+      border-radius: 9px;
+      background: var(--burgundy);
+      color: #fffdf8;
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       cursor: pointer;
       transition: background 0.2s ease, opacity 0.2s ease;
     }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    html[data-theme="dark"] .btn-primary {
+      color: #171412;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--burgundy-hover); }
     .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-secondary {
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      padding: 13px 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
       background: transparent;
-      color: var(--muted);
-      font-size: 0.92rem;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-secondary:hover { color: var(--text); border-color: var(--accent); }
+    .btn-secondary:hover { color: var(--ink); border-color: var(--burgundy); }
 
-    /* Steps section */
-    .steps {
-      margin-top: 32px;
+    /* Notas editoriales inferiores */
+    .features {
+      margin-top: 28px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
     }
 
-    .step-card {
-      background: var(--surface);
+    .feature-card {
+      background: var(--paper);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 12px;
+      padding: 18px 20px;
     }
 
-    .step-num {
-      display: inline-grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.85rem;
-      margin-bottom: 10px;
-    }
-
-    .step-card h3 {
+    .feature-card h3 {
       margin: 0 0 6px;
-      font-size: 0.96rem;
+      font-family: Georgia, serif;
+      font-size: 0.98rem;
+      color: var(--burgundy);
     }
 
-    .step-card p {
+    .feature-card p {
       margin: 0;
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.45;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
     }
 
     footer {
       text-align: center;
       padding: 18px;
-      color: var(--muted);
-      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
       border-top: 1px solid var(--border);
     }
 
     @media (max-width: 860px) {
       .workspace { grid-template-columns: 1fr; }
-      .steps { grid-template-columns: 1fr; }
+      .features { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 520px) {
-      .nav-inner { padding: 12px 16px; }
+      .topbar-inner { padding: 12px 16px; }
       .main { padding: 22px 14px 36px; }
-      .card { padding: 18px; border-radius: 14px; }
+      .sheet { padding: 18px; }
       .dropzone { padding: 28px 14px; }
       .file-item { flex-wrap: wrap; }
       .actions { flex-direction: column; }
@@ -498,67 +573,71 @@
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo">📖</div>
-        <span>EPUB2PDF</span>
+        <div class="seal">E</div>
+        <div class="brand-text">
+          <span class="brand-title">Taller Editorial</span>
+          <span class="brand-sub">Conversor EPUB · PDF</span>
+        </div>
       </div>
-      <div class="nav-right">
+      <div class="topbar-actions">
         <div id="serverStatus" class="status-pill">
           <span class="status-dot"></span>
           <span id="serverStatusText">Comprobando...</span>
         </div>
-        <button id="themeBtn" class="theme-btn" type="button" title="Cambiar tema">☀️</button>
+        <button id="themeBtn" class="theme-btn" type="button" title="Cambiar tono de papel">🌙 Noche</button>
       </div>
     </div>
   </header>
 
   <main class="main">
     <section class="hero">
-      <h1>Convierte tus EPUB a PDF en segundos</h1>
-      <p>Sube tus libros electrónicos desde el ordenador o el móvil, ajusta el formato de página y descárgalos listos para leer o imprimir.</p>
+      <span class="hero-kicker">Edición Digital</span>
+      <h1>Transforma tus libros EPUB en PDF listos para leer</h1>
+      <p>Conserva la tipografía, las ilustraciones y los capítulos originales con una maquetación limpia y cuidada.</p>
+      <div class="ornament"></div>
     </section>
 
     <div id="offlineBanner" class="offline-banner">
-      Has abierto el archivo HTML directamente o el servidor no está activo. Ejecuta <strong>Iniciar_Conversor.bat</strong> (o accede desde la URL publicada) para poder convertir archivos.
+      El servidor local no está activo. Abre <strong>Iniciar_Conversor.bat</strong> para habilitar la conversión.
     </div>
 
     <section class="workspace">
-      <!-- Panel izquierdo: subida y cola -->
-      <div class="card">
-        <div class="card-title">
-          <span>1. Selecciona tus libros</span>
-          <span id="queueCount" style="font-size:0.82rem;color:var(--muted);font-weight:500;">0 archivos</span>
+      <div class="sheet">
+        <div class="sheet-header">
+          <h2 class="sheet-title">I. Manuscritos EPUB</h2>
+          <span id="queueCount" class="sheet-meta">0 archivos</span>
         </div>
 
         <div id="dropzone" class="dropzone">
-          <span class="dropzone-icon">📚</span>
-          <div style="font-weight:600;">Arrastra aquí uno o varios archivos .epub</div>
-          <div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Compatible con EPUB 2 y EPUB 3 (hasta 200 MB)</div>
-          <span class="dropzone-cta">Elegir archivo EPUB</span>
+          <div class="dropzone-emblem">📖</div>
+          <div class="dropzone-title">Arrastra aquí tus archivos .epub</div>
+          <div class="dropzone-sub">Compatible con EPUB 2 y EPUB 3 · Hasta 200 MB por libro</div>
+          <span class="dropzone-btn">Seleccionar archivo</span>
           <input id="fileInput" type="file" accept=".epub,application/epub+zip" multiple hidden>
         </div>
 
         <div id="fileList" class="file-list"></div>
 
         <div class="actions">
-          <button id="convertBtn" class="btn-primary" disabled>Convertir a PDF</button>
-          <button id="clearBtn" class="btn-secondary" type="button" hidden>Limpiar</button>
+          <button id="convertBtn" class="btn-primary" disabled>Generar PDF</button>
+          <button id="clearBtn" class="btn-secondary" type="button" hidden>Vaciar lista</button>
         </div>
       </div>
 
-      <!-- Panel derecho: opciones -->
-      <div class="card">
-        <div class="card-title">
-          <span>2. Ajustes del PDF</span>
+      <div class="sheet">
+        <div class="sheet-header">
+          <h2 class="sheet-title">II. Formato de edición</h2>
+          <span class="sheet-meta">Opciones</span>
         </div>
 
         <div class="option-group">
           <span class="option-label">Tamaño de página</span>
           <div class="seg-control" data-group="format">
             <button type="button" class="seg-btn active" data-value="A4">A4<small>Estándar</small></button>
-            <button type="button" class="seg-btn" data-value="A5">A5<small>Libro</small></button>
+            <button type="button" class="seg-btn" data-value="A5">A5<small>Bolsillo</small></button>
             <button type="button" class="seg-btn" data-value="Letter">Letter<small>Carta</small></button>
           </div>
         </div>
@@ -566,14 +645,14 @@
         <div class="option-group">
           <span class="option-label">Márgenes</span>
           <div class="seg-control" data-group="marginPreset">
-            <button type="button" class="seg-btn" data-value="compact">Compacto<small>12 mm</small></button>
-            <button type="button" class="seg-btn active" data-value="normal">Normal<small>20 mm</small></button>
+            <button type="button" class="seg-btn" data-value="compact">Ceñido<small>12 mm</small></button>
+            <button type="button" class="seg-btn active" data-value="normal">Clásico<small>20 mm</small></button>
             <button type="button" class="seg-btn" data-value="wide">Amplio<small>28 mm</small></button>
           </div>
         </div>
 
         <div class="option-group">
-          <span class="option-label">Tamaño base de texto</span>
+          <span class="option-label">Cuerpo de texto</span>
           <div class="range-row">
             <input id="fontSizeRange" type="range" min="12" max="22" step="1" value="15">
             <span id="fontSizeVal" class="range-val">15 px</span>
@@ -584,11 +663,11 @@
           <span class="option-label">Maquetación</span>
           <div class="toggle-list">
             <label class="toggle">
-              <span>Numerar páginas y mostrar título</span>
+              <span>Numerar páginas y titular cabecera</span>
               <input id="pageNumbers" type="checkbox" checked>
             </label>
             <label class="toggle">
-              <span>Salto de página entre capítulos</span>
+              <span>Iniciar cada capítulo en página nueva</span>
               <input id="chapterPageBreak" type="checkbox" checked>
             </label>
           </div>
@@ -596,27 +675,24 @@
       </div>
     </section>
 
-    <section class="steps">
-      <div class="step-card">
-        <div class="step-num">1</div>
-        <h3>Sube tu archivo EPUB</h3>
-        <p>Arrastra el libro o selecciónalo desde la galería o carpeta de descargas de tu móvil.</p>
+    <section class="features">
+      <div class="feature-card">
+        <h3>Fidelidad tipográfica</h3>
+        <p>Respeta hojas de estilo, fuentes embebidas e imágenes originales del libro.</p>
       </div>
-      <div class="step-card">
-        <div class="step-num">2</div>
-        <h3>Personaliza el formato</h3>
-        <p>Elige tamaño A4 o A5, márgenes y fuente manteniendo imágenes y estilos originales.</p>
+      <div class="feature-card">
+        <h3>Procesamiento local</h3>
+        <p>Tus archivos se convierten en tu propio equipo, sin límites de tamaño ni esperas.</p>
       </div>
-      <div class="step-card">
-        <div class="step-num">3</div>
-        <h3>Descarga al instante</h3>
-        <p>El servidor genera el PDF y te lo entrega directamente sin guardar copias permanentes.</p>
+      <div class="feature-card">
+        <h3>Conversión por lotes</h3>
+        <p>Añade varios títulos a la vez y descarga cada PDF automáticamente al terminar.</p>
       </div>
     </section>
   </main>
 
   <footer>
-    EPUB2PDF · Conversor web privado y rápido para escritorio y móvil
+    Taller Editorial · Conversor EPUB a PDF
   </footer>
 
   <script>
@@ -639,19 +715,17 @@
       queue: [],
     };
 
-    // Tema claro/oscuro
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
-      themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      themeBtn.textContent = theme === 'dark' ? '☀️ Papel claro' : '🌙 Noche';
       localStorage.setItem('epub2pdf-theme', theme);
     }
-    applyTheme(localStorage.getItem('epub2pdf-theme') || 'dark');
+    applyTheme(localStorage.getItem('epub2pdf-theme') || 'light');
     themeBtn.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme');
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
 
-    // Comprobar estado del servidor
     async function checkServer() {
       if (window.location.protocol === 'file:') {
         serverStatus.className = 'status-pill offline';
@@ -663,7 +737,7 @@
         const res = await fetch('/health');
         if (res.ok) {
           serverStatus.className = 'status-pill online';
-          serverStatusText.textContent = 'Servidor listo';
+          serverStatusText.textContent = 'Listo';
           offlineBanner.style.display = 'none';
           return;
         }
@@ -674,7 +748,6 @@
     }
     checkServer();
 
-    // Controles segmentados
     document.querySelectorAll('.seg-control').forEach((group) => {
       const key = group.dataset.group;
       group.querySelectorAll('.seg-btn').forEach((btn) => {
@@ -699,7 +772,7 @@
         if (!file.name.toLowerCase().endsWith('.epub')) continue;
         const already = state.queue.some((item) => item.file.name === file.name && item.file.size === file.size);
         if (!already) {
-          state.queue.push({ file, status: 'Listo', statusType: '', downloadUrl: null, pdfName: null });
+          state.queue.push({ file, status: 'En espera', statusType: '', downloadUrl: null, pdfName: null });
         }
       }
       renderList();
@@ -786,7 +859,7 @@
 
     convertBtn.addEventListener('click', async () => {
       convertBtn.disabled = true;
-      convertBtn.textContent = 'Convirtiendo...';
+      convertBtn.textContent = 'Maquetando PDF...';
 
       const pageNumbers = document.getElementById('pageNumbers').checked;
       const chapterPageBreak = document.getElementById('chapterPageBreak').checked;
@@ -835,7 +908,7 @@
         renderList();
       }
 
-      convertBtn.textContent = 'Convertir a PDF';
+      convertBtn.textContent = 'Generar PDF';
       const pendingCount = state.queue.filter((i) => !i.downloadUrl).length;
       convertBtn.disabled = pendingCount === 0;
     });
