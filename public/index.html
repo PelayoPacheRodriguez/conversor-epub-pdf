@@ -600,10 +600,6 @@
       <div class="ornament"></div>
     </section>
 
-    <div id="offlineBanner" class="offline-banner">
-      El servidor local no está activo. Abre <strong>Iniciar_Conversor.bat</strong> para habilitar la conversión.
-    </div>
-
     <section class="workspace">
       <div class="sheet">
         <div class="sheet-header">
@@ -707,7 +703,7 @@
     const themeBtn = document.getElementById('themeBtn');
     const serverStatus = document.getElementById('serverStatus');
     const serverStatusText = document.getElementById('serverStatusText');
-    const offlineBanner = document.getElementById('offlineBanner');
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3456' : '';
 
     const state = {
       format: 'A4',
@@ -727,24 +723,16 @@
     });
 
     async function checkServer() {
-      if (window.location.protocol === 'file:') {
-        serverStatus.className = 'status-pill offline';
-        serverStatusText.textContent = 'Sin servidor';
-        offlineBanner.style.display = 'block';
-        return;
-      }
       try {
-        const res = await fetch('/health');
+        const res = await fetch(`${API_BASE}/health`);
         if (res.ok) {
           serverStatus.className = 'status-pill online';
           serverStatusText.textContent = 'Listo';
-          offlineBanner.style.display = 'none';
           return;
         }
       } catch {}
       serverStatus.className = 'status-pill offline';
       serverStatusText.textContent = 'Sin conexión';
-      offlineBanner.style.display = 'block';
     }
     checkServer();
 
@@ -880,7 +868,7 @@
         formData.append('chapterPageBreak', String(chapterPageBreak));
 
         try {
-          const response = await fetch('/api/convert', { method: 'POST', body: formData });
+          const response = await fetch(`${API_BASE}/api/convert`, { method: 'POST', body: formData });
           if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
             throw new Error(errData.error || 'Error al convertir');
